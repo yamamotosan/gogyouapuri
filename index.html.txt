@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <!-- iPhoneでの拡大縮小制限とセーフエリア対応 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- iOS PWA（ホーム画面に追加時の全画面表示・ステータスバー設定） -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="宇宙交信・六十四卦 v4">
+    <meta name="theme-color" content="#070B14">
+    <title>宇宙交信・六十四卦トランシーバー v4｜五行・季節・感情・色</title>
+
+    <style>
+        /* =========================================================================
+           深宇宙・ファーストコンタクト × 五行（木火土金水）共鳴カラーシステム v4
+           ========================================================================= */
+        :root {
+            --bg-void: #070B14;
+            --bg-void-deep: #04070E;
+            --bg-panel: rgba(13, 21, 38, 0.88);
+            --bg-panel-elevated: rgba(20, 32, 56, 0.94);
+            --ink-star: #EAF6FF;
+            --ink-dim: #95ADC9;
+            --ink-muted: #647B9B;
+            --accent-cyan: #22E6F3;
+            --accent-cyan-soft: rgba(34, 230, 243, 0.14);
+            --accent-amber: #FFB84D;
+            --accent-amber-soft: rgba(255, 184, 77, 0.15);
+            --accent-violet: #A86BFF;
+            --accent-violet-soft: rgba(168, 107, 255, 0.16);
+            /* 動的チューニングカラー（初期値：宇宙シアン） */
+            --tune-color: #22E6F3;
+            --tune-soft: rgba(34, 230, 243, 0.16);
+            /* 五行カラー定義 */
+            --el-wood: #22C55E;
+            --el-fire: #EF4444;
+            --el-earth: #EAB308;
+            --el-metal: #E2E8F0;
+            --el-water: #38BDF8;
+            --border-grid: rgba(34, 230, 243, 0.24);
+            --shadow-cosmic: 0 12px 32px -8px rgba(0, 0, 0, 0.68), 0 0 26px -10px var(--tune-soft);
+            --shadow-btn: 0 8px 22px -6px rgba(34, 230, 243, 0.35);
+            --font-display: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+/* ... existing code ... -->
+        body {
+            background-image:
+                radial-gradient(circle at 18% 12%, var(--tune-soft), transparent 42%),
+                radial-gradient(circle at 84% 22%, rgba(168, 107, 255, 0.12), transparent 42%),
+                radial-gradient(circle at 50% 88%, rgba(255, 184, 77, 0.06), transparent 45%),
+                linear-gradient(to bottom, var(--bg-void), var(--bg-void-deep));
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+            display: flex;
+            flex-direction: column;
+            min-height: 100dvh;
+            position: relative;
+            transition: background-image 0.4s ease;
+        }
+/* ... existing code ... -->
+        .beacon-pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--tune-color);
+            box-shadow: 0 0 10px var(--tune-color), 0 0 0 3px var(--tune-soft);
+            flex-shrink: 0;
+            animation: beaconGlow 2.4s ease-in-out infinite;
+        }
+/* ... existing code ... -->
+        /* 季節＆五行共鳴ステータスバー */
+        .season-strip {
+            background: var(--bg-panel);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 9px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .season-info-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .season-orb {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #070B14;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+        }
+
+        .season-text-wrap {
+            min-width: 0;
+        }
+
+        .season-main-line {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--ink-star);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .season-sub-line {
+            font-size: 0.65rem;
+            color: var(--ink-dim);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .season-cycle-btn {
+            min-height: 30px;
+            padding: 0 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(34, 230, 243, 0.3);
+            background: rgba(8, 14, 26, 0.85);
+            color: var(--accent-cyan);
+            font-size: 0.66rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* コントロール＆交信意図パネル */
+        .control-strip {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-grid);
+            border-radius: 18px;
+            padding: 11px 12px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-cosmic);
+            backdrop-filter: blur(10px);
+        }
+/* ... existing code ... -->
+        .mode-caption {
+            font-size: 0.68rem;
+            color: var(--ink-dim);
+            margin: 6px 2px 8px;
+        }
+
+        /* 五行・感情・色チューニングセレクター */
+        .emotion-section {
+            margin-bottom: 8px;
+        }
+
+        .emotion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: var(--ink-dim);
+            margin-bottom: 6px;
+        }
+
+        .emotion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .emotion-chip {
+            min-height: 44px;
+            padding: 4px 6px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(8, 14, 26, 0.86);
+            color: var(--ink-star);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+
+        .emotion-chip:active {
+            transform: scale(0.97);
+        }
+
+        .emotion-chip-top {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        .el-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .emotion-chip-sub {
+            font-size: 0.58rem;
+            color: var(--ink-dim);
+            line-height: 1.2;
+        }
+
+        .emotion-chip.active {
+            border-width: 1.5px;
+            background: rgba(20, 32, 56, 0.96);
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.14);
+        }
+
+        .topic-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+/* ... existing code ... -->
+        .trigram-val {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: var(--ink-star);
+        }
+
+        .trigram-el-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            margin-top: 2px;
+            padding: 1px 5px;
+            border-radius: 999px;
+            background: rgba(5, 9, 18, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .lines-stack {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 186px;
+            padding: 2px 0;
+            max-width: 204px;
+            width: 100%;
+            margin: 0 auto;
+        }
+/* ... existing code ... -->
+        .advice-box {
+            background: var(--accent-amber-soft);
+            border: 1px solid rgba(255, 184, 77, 0.34);
+            border-radius: 14px;
+            padding: 12px 13px;
+            margin-bottom: 12px;
+        }
+
+        /* 五行・感情・季節バランス調律ボックス（タッチフォーヘルス視点） */
+        .wuxing-box {
+            background: rgba(11, 20, 38, 0.88);
+            border: 1px solid var(--tune-color);
+            border-radius: 15px;
+            padding: 12px 13px;
+            margin-bottom: 12px;
+            box-shadow: 0 0 18px -8px var(--tune-soft);
+        }
+
+        .wuxing-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .wx-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(5, 9, 18, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--ink-star);
+        }
+
+        .wx-relation-banner {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            background: rgba(5, 9, 18, 0.72);
+            border-radius: 9px;
+            padding: 6px 9px;
+            margin-bottom: 7px;
+        }
+
+        .wx-care-tip {
+            font-size: 0.77rem;
+            color: var(--ink-star);
+            background: rgba(255, 255, 255, 0.04);
+            border-left: 3px solid var(--tune-color);
+            padding: 6px 9px;
+            border-radius: 0 8px 8px 0;
+            margin: 6px 0 0;
+        }
+
+        /* 之卦（周波数変調後の信号）ボックス */
+/* ... existing code ... -->
+        /* 六十四卦＆八卦 宇宙波動辞典モーダル用スタイル */
+        .dict-search-input {
+            width: 100%;
+            min-height: 38px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 230, 243, 0.3);
+            background: rgba(5, 9, 18, 0.9);
+            color: var(--ink-star);
+            font-size: 0.8rem;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+        }
+
+        .dict-filter-row {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 6px;
+            scrollbar-width: none;
+        }
+        .dict-filter-row::-webkit-scrollbar { display: none; }
+
+        .dict-filter-btn {
+            min-height: 30px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(12, 20, 36, 0.9);
+            color: var(--ink-dim);
+            font-size: 0.68rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dict-filter-btn.active {
+            background: var(--accent-cyan);
+            color: var(--bg-void);
+            border-color: var(--accent-cyan);
+        }
+
+        /* 交信ログの五行カラー分布バー */
+        .history-balance-card {
+            background: rgba(14, 24, 44, 0.92);
+            border: 1px solid rgba(34, 230, 243, 0.25);
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+
+        .balance-bar-track {
+            height: 10px;
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+            background: rgba(5, 9, 18, 0.9);
+            margin: 6px 0;
+        }
+
+        .balance-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.65rem;
+            color: var(--ink-dim);
+        }
+
+        .trigram-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+/* ... existing code ... -->
+    <!-- ヘッダー -->
+    <header class="app-shell app-header">
+        <div class="brand-wrap">
+            <span class="beacon-pulse" aria-hidden="true"></span>
+            <h1 class="brand-title">宇宙交信・六十四卦</h1>
+            <span class="v3-tag">v4</span>
+        </div>
+
+        <div class="header-actions">
+            <button id="matrixOpenBtn" type="button" class="pill-btn" aria-label="六十四卦五行辞典を開く">
+                <span>64辞典</span>
+            </button>
+
+            <button id="historyOpenBtn" type="button" class="pill-btn" aria-label="交信記録を開く">
+                <span>交信ログ</span>
+                <span id="historyCountBadge" class="badge-count">0</span>
+            </button>
+
+            <button id="soundToggleBtn" type="button" class="icon-btn" aria-label="シンセ音切り替え">
+                <svg id="soundOnIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                </svg>
+                <svg id="soundOffIcon" width="18" height="18" class="hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+                </svg>
+            </button>
+
+            <button id="resetBtn" type="button" class="pill-btn hidden" aria-label="交信をリセット">
+                初期化
+            </button>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="app-shell main-grow">
+
+        <!-- 現在の季節＆五行フィールド表示バー -->
+        <section class="season-strip" aria-label="現在の季節と五行フィールド">
+            <div class="season-info-left">
+                <div id="seasonOrb" class="season-orb" style="background: var(--el-water);">冬</div>
+                <div class="season-text-wrap">
+                    <div id="seasonMainLine" class="season-main-line">現在の季節：冬（水・濃紺／静寂と蓄え）</div>
+                    <div id="seasonSubLine" class="season-sub-line">五志テーマ：恐（慎重さ・内省・深い知恵）</div>
+                </div>
+            </div>
+            <button id="seasonCycleBtn" type="button" class="season-cycle-btn" title="季節を手動で切り替え">季節切替</button>
+        </section>
+
+        <!-- 64マトリクス制御＆五行・感情・色チューニング設定 -->
+        <section class="control-strip" aria-label="宇宙交信モードと五行感情チューニング">
+            <div class="matrix-banner">
+                <span>六十四卦 × 五行・季節・感情・色 [6-BIT]</span>
+                <span class="freq-readout">上:外宇宙 / 下:内面</span>
+            </div>
+
+            <div class="mode-switch" role="tablist" aria-label="交信パルスモード切替">
+                <button id="modeSimpleBtn" type="button" role="tab" aria-selected="true" class="mode-btn active">
+                    基本パルス（0/1二値）
+                </button>
+                <button id="modeFullBtn" type="button" role="tab" aria-selected="false" class="mode-btn">
+                    位相変調（変爻・之卦）
+                </button>
+            </div>
+            <div id="modeCaption" class="mode-caption">
+                6本の陰陽（0/1）で64パターンの宇宙コードを組み立てます。完了後に線をタップすると位相変調（変爻）を指定できます。
+            </div>
+
+            <!-- 五行・感情・色チューニング -->
+            <div class="emotion-section" role="group" aria-label="今の感情と五行カラーを選択">
+                <div class="emotion-header">
+                    <span>今の感情・色チューニング（五志・五行）</span>
+                    <span id="selectedEmotionBadge" style="font-weight: 700; color: var(--tune-color);">自動共鳴（無心）</span>
+                </div>
+                <div class="emotion-grid" id="emotionGrid">
+                    <button type="button" class="emotion-chip active" data-element="auto">
+                        <span class="emotion-chip-top"><span class="el-dot" style="background:#22E6F3;"></span>無心・自動</span>
+                        <span class="emotion-chip-sub">宇宙委ね・シアン</span>
+                    </button>
+                    <button type="button" class="emotion-chip" data-element="wood">
+                        <span class="emotion-chip-top"><span class="el-dot" style="background:#22C55E;"></span>怒｜木・春</span>
+                        <span class="emotion-chip-sub">緑・芽吹き/焦り</span>
+                    </button>
+                    <button type="button" class="emotion-chip" data-element="fire">
+                        <span class="emotion-chip-top"><span class="el-dot" style="background:#EF4444;"></span>喜｜火・夏</span>
+                        <span class="emotion-chip-sub">赤・高揚/情熱</span>
+                    </button>
+                    <button type="button" class="emotion-chip" data-element="earth">
+                        <span class="emotion-chip-top"><span class="el-dot" style="background:#EAB308;"></span>思｜土・土用</span>
+                        <span class="emotion-chip-sub">黄・熟考/悩み</span>
+                    </button>
+                    <button type="button" class="emotion-chip" data-element="metal">
+                        <span class="emotion-chip-top"><span class="el-dot" style="background:#E2E8F0;"></span>悲｜金・秋</span>
+                        <span class="emotion-chip-sub">白銀・手放し/哀愁</span>
+                    </button>
+                    <button type="button" class="emotion-chip" data-element="water">
+                        <span class="emotion-chip-top"><span class="el-dot" style="background:#38BDF8;"></span>恐｜水・冬</span>
+                        <span class="emotion-chip-sub">濃紺・内省/不安</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="topic-row" role="group" aria-label="交信テーマ">
+                <span class="topic-label">意図:</span>
+                <button type="button" class="topic-chip active" data-topic="今の波動・状態">今の波動・状態</button>
+                <button type="button" class="topic-chip" data-topic="進むべき航路">進むべき航路</button>
+                <button type="button" class="topic-chip" data-topic="人間関係・共鳴">人間関係・共鳴</button>
+                <button type="button" class="topic-chip" data-topic="見えないサイン">見えないサイン</button>
+                <button type="button" class="topic-chip" data-topic="自由交信">自由交信</button>
+            </div>
+
+            <div class="intent-input-wrap">
+                <input id="intentPromptInput" type="text" class="intent-input" maxlength="80" placeholder="チューニングしたい問いやテーマ（任意・例：心のモヤモヤを整えたい）">
+            </div>
+        </section>
+
+        <!-- 6ビット・トランシーバー盤面 -->
+        <section class="board-card" aria-label="6ビット宇宙パルス盤面">
+            <span class="corner-mark corner-tl" aria-hidden="true"></span>
+            <span class="corner-mark corner-tr" aria-hidden="true"></span>
+            <span class="corner-mark corner-bl" aria-hidden="true"></span>
+            <span class="corner-mark corner-br" aria-hidden="true"></span>
+
+            <div class="board-meta">
+                <span id="stageStatus" class="font-mincho">深宇宙へパルスを送信し、応答を受信してください</span>
+                <span id="stepCounter" class="step-badge">0 / 6 BIT</span>
+            </div>
+
+            <div class="bit-stream-bar">
+                <span>6-BIT CODE (初→上)</span>
+                <span id="bitStreamValue" class="bit-code-val">------</span>
+            </div>
+
+            <div class="hex-stage">
+                <!-- 左側：上卦（外宇宙・信号源）／下卦（受信側・あなたの周波数） -->
+                <div id="trigramSide" class="trigram-side">
+                    <div class="trigram-box">
+                        <div class="trigram-sub">上卦:外宇宙/状況</div>
+                        <div id="upperTrigramLabel" class="trigram-val">--</div>
+                        <div id="upperTrigramElementTag" class="trigram-el-tag">--</div>
+                    </div>
+                    <div class="trigram-box">
+                        <div class="trigram-sub">下卦:受信側/自己</div>
+                        <div id="lowerTrigramLabel" class="trigram-val">--</div>
+                        <div id="lowerTrigramElementTag" class="trigram-el-tag">--</div>
+                    </div>
+                </div>
+
+                <!-- 中央：六爻パルス -->
+                <div id="hexagramLines" class="lines-stack"></div>
+
+                <!-- 右側：ビット/爻位と位相変調マーク -->
+                <div id="yaoLabels" class="yao-labels"></div>
+            </div>
+
+            <div id="changingGuide" class="changing-guide hidden">
+                各パルス線をタップすると「変爻（位相シフト）」を切り替え、変調後の信号（之卦）を解析できます。
+            </div>
+
+            <!-- 3連宇宙コイン・発振器 -->
+            <div class="coin-tray">
+                <div id="coinsContainer" class="coins-row">
+                    <div class="coin-item">
+                        <div class="coin-disc"><div class="coin-hole"></div></div>
+                        <span class="coin-face-label"></span>
+                    </div>
+                    <div class="coin-item">
+                        <div class="coin-disc"><div class="coin-hole"></div></div>
+                        <span class="coin-face-label"></span>
+                    </div>
+                    <div class="coin-item">
+                        <div class="coin-disc"><div class="coin-hole"></div></div>
+                        <span class="coin-face-label"></span>
+                    </div>
+                </div>
+                <div id="coinResultText" class="coin-summary">
+                    3つの宇宙コイン（陽=1 / 陰=0）で1ビットの波動を受信します
+                </div>
+            </div>
+        </section>
+
+        <!-- ファーストコンタクト交信解読パネル -->
+        <section id="resultSection" class="result-card hidden animate-fade-up" aria-live="polite">
+            <div class="result-top-meta">
+                <span id="hexNumberBadge" class="hex-num-pill">MATRIX #11</span>
+                <span id="topicResultBadge" class="hex-num-pill">今の波動・状態</span>
+                <span id="fortuneBadge" class="fortune-pill">高調波・調和</span>
+            </div>
+
+            <div class="hex-heading">
+                <p id="hexReading" class="hex-reading">ちてんたい</p>
+                <h2 id="hexName" class="hex-name-main">地天泰</h2>
+                <p id="hexCombination" class="hex-combo-sub">外宇宙：地（坤） × 受信側：天（乾）</p>
+                <div id="intentEchoBanner" class="intent-echo-banner hidden"></div>
+            </div>
+
+            <div class="hairline-divider"></div>
+
+            <h3 class="section-label"><span class="dot-cyan"></span>宇宙からの交信メッセージ（第一接触解読）</h3>
+            <p id="hexMeaning" class="body-copy"></p>
+
+            <div class="resonance-box">
+                <h3 class="section-label" style="color: var(--ink-star);"><span class="dot-cyan"></span>波動パターン＆共鳴状態</h3>
+                <p id="hexResonance" class="body-copy" style="margin-bottom: 0; font-size: 0.79rem; color: var(--ink-dim);"></p>
+            </div>
+
+            <div class="advice-box">
+                <h3 class="section-label" style="color: var(--accent-amber);"><span class="dot-amber"></span>推奨アクション・チューニング指針</h3>
+                <p id="hexAdvice" class="body-copy" style="margin-bottom: 0; font-weight: 500;"></p>
+            </div>
+
+            <!-- 五行 × 季節 × 感情 × 色 バランス調律レポート（タッチフォーヘルス視点） -->
+            <div class="wuxing-box">
+                <h3 class="section-label" style="color: var(--tune-color);"><span class="dot-cyan" style="background: var(--tune-color); box-shadow: 0 0 6px var(--tune-color);"></span>五行・季節・感情・色バランス調律</h3>
+                <div id="wuxingBadgesRow" class="wuxing-badges-row"></div>
+                <div id="wuxingRelationBanner" class="wx-relation-banner"></div>
+                <p id="wuxingDiagnosisText" class="body-copy" style="margin-bottom: 6px; font-size: 0.79rem;"></p>
+                <p id="wuxingCareTip" class="wx-care-tip"></p>
+            </div>
+
+            <!-- 之卦（周波数変調・位相シフト後の信号） -->
+            <div id="transformedBox" class="transformed-box hidden">
+                <div class="transition-header">
+                    <span class="transition-flow" id="transitionFlowText">現信号 → 変調信号（之卦）</span>
+                    <span class="changing-lines-pill" id="changingLinesBadge">変爻：初爻</span>
+                </div>
+                <h3 class="section-label" style="color: #D4B2FF;"><span class="dot-violet"></span>位相シフト後の信号（之卦の翻訳）</h3>
+                <p id="transformedMeaning" class="body-copy" style="margin-bottom: 6px; font-size: 0.79rem;"></p>
+                <p id="transitionNote" class="body-copy" style="margin-bottom: 0; font-size: 0.77rem; color: #D4B2FF; font-weight: 600;"></p>
+            </div>
+
+            <!-- 受信メモ＆交信ログ保存 -->
+            <div class="journal-box">
+                <h3 class="section-label"><span class="dot-cyan"></span>受信メモ・直感ログ</h3>
+                <textarea id="journalMemoInput" class="memo-input" maxlength="240" placeholder="交信中に浮かんだイメージ、シンクロニシティ、気づきを記録できます（任意）"></textarea>
+                <div class="journal-actions">
+                    <span id="saveStatusText" class="save-status"></span>
+                    <button id="saveHistoryBtn" type="button" class="small-action-btn primary">交信ログに保存・更新</button>
+                </div>
+            </div>
+
+            <!-- 交信カード画像生成＆共有 -->
+            <div class="card-share-box">
+                <h3 class="section-label" style="color: #D4B2FF;"><span class="dot-violet"></span>「宇宙交信カード」PNG生成</h3>
+                <p class="body-copy" style="font-size: 0.73rem; color: var(--ink-dim); margin-bottom: 6px;">
+                    6ビットの卦シンボルと交信メッセージを収めた縦長カードを書き出します。iPhoneでは共有シートや長押しから保存できます。
+                </p>
+                <div class="card-btn-row">
+                    <button id="generateCardBtn" type="button" class="small-action-btn primary">交信カードを作成</button>
+                    <button id="shareCardBtn" type="button" class="small-action-btn">共有 / 保存</button>
+                </div>
+                <div id="cardPreviewWrap" class="card-preview-wrap hidden">
+                    <img id="cardPreviewImg" class="card-preview-img" alt="生成された宇宙交信カード">
+                </div>
+                <canvas id="hexCardCanvas" width="720" height="1280" class="hidden"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 下部アクションエリア -->
+    <footer class="app-shell bottom-actions">
+        <div id="actionControls">
+            <button id="castOneBtn" type="button" class="btn-primary-sumi btn-press">
+                <span>パルスを送信・受信する</span>
+                <span id="nextLineHint" style="font-family: var(--font-mono); font-size: 0.74rem; font-weight: 400; color: var(--accent-cyan);">[初爻]</span>
+            </button>
+            <button id="castAllBtn" type="button" class="btn-secondary-washi btn-press">
+                6ビット一括スキャン（高速交信）
+            </button>
+        </div>
+
+        <div id="postResultControls" class="hidden">
+            <button id="castAgainBtn" type="button" class="btn-primary-shu btn-press">
+                次の交信チャンネルを開く
+            </button>
+        </div>
+    </footer>
+
+    <!-- 交信ログモーダル -->
+    <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 id="historyModalTitle" class="modal-title">宇宙交信ログ（受信履歴）</h2>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <button id="clearAllHistoryBtn" type="button" class="danger-link-btn">全消去</button>
+                    <button id="historyCloseBtn" type="button" class="small-action-btn">閉じる</button>
+                </div>
+            </div>
+            <div id="historyListContainer" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- 六十四卦＆八卦 宇宙波動辞典モーダル -->
+    <div id="matrixModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="matrixModalTitle">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2 id="matrixModalTitle" class="modal-title">六十四卦・五行波動辞典</h2>
+                <button id="matrixCloseBtn" type="button" class="small-action-btn">閉じる</button>
+            </div>
+            <div id="matrixListContainer" class="modal-body">
+                <input id="matrixSearchInput" type="search" class="dict-search-input" placeholder="卦名・読み・キーワード・五行で検索（例：泰、水火、変革）">
+
+                <div class="dict-filter-row" id="dictFilterRow" role="group" aria-label="五行で絞り込み">
+                    <button type="button" class="dict-filter-btn active" data-el-filter="all">すべて(64)</button>
+                    <button type="button" class="dict-filter-btn" data-el-filter="wood"><span class="el-dot" style="background:#22C55E;"></span>木・春・怒</button>
+                    <button type="button" class="dict-filter-btn" data-el-filter="fire"><span class="el-dot" style="background:#EF4444;"></span>火・夏・喜</button>
+                    <button type="button" class="dict-filter-btn" data-el-filter="earth"><span class="el-dot" style="background:#EAB308;"></span>土・土用・思</button>
+                    <button type="button" class="dict-filter-btn" data-el-filter="metal"><span class="el-dot" style="background:#E2E8F0;"></span>金・秋・悲</button>
+                    <button type="button" class="dict-filter-btn" data-el-filter="water"><span class="el-dot" style="background:#38BDF8;"></span>水・冬・恐</button>
+                </div>
+
+                <div class="trigram-grid" aria-label="八卦と五行の対応表">
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚊⚊⚊ 乾（天・111）｜金・秋・悲</div>
+                        <div class="trigram-chip-sub">恒星コア・始原の推進力・白銀</div>
+                    </div>
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚋⚋⚋ 坤（地・000）｜土・土用・思</div>
+                        <div class="trigram-chip-sub">惑星基盤・受容と育成の磁場・黄</div>
+                    </div>
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚊⚋⚊ 離（火・101）｜火・夏・喜</div>
+                        <div class="trigram-chip-sub">光波・知覚・可視化ビーコン・赤</div>
+                    </div>
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚋⚊⚋ 坎（水・010）｜水・冬・恐</div>
+                        <div class="trigram-chip-sub">深海/暗黒流・潜流と適応波・濃紺</div>
+                    </div>
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚊⚋⚋ 震（雷・100）｜木・春・怒</div>
+                        <div class="trigram-chip-sub">衝撃パルス・起動トリガー・緑</div>
+                    </div>
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚊⚊⚋ 巽（風・110）｜木・春・怒</div>
+                        <div class="trigram-chip-sub">太陽風・浸透する情報搬送波・緑</div>
+                    </div>
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚋⚋⚊ 艮（山・001）｜土・土用・思</div>
+                        <div class="trigram-chip-sub">静寂ノード・境界と安定定常波・黄</div>
+                    </div>
+                    <div class="trigram-chip-card">
+                        <div class="trigram-chip-title">⚋⚊⚊ 兌（沢・011）｜金・秋・悲</div>
+                        <div class="trigram-chip-sub">共鳴フィールド・対話と調和波・白銀</div>
+                    </div>
+                </div>
+
+                <div id="matrixEntriesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+         * 1. 五行（木・火・土・金・水）× 季節 × 感情（五志）× 五色 マスター定義
+         * ============================================================================ */
+        const FIVE_ELEMENTS = {
+            wood: {
+                key: "wood",
+                name: "木",
+                season: "春",
+                emotion: "怒",
+                colorName: "緑・青",
+                hex: "#22C55E",
+                soft: "rgba(34, 197, 94, 0.18)",
+                meridians: "肝・胆経",
+                harmony: "芽吹き・決断力・のびやかな前進",
+                imbalance: "イライラ・焦り・張り詰め",
+                careTip: "【木の調律】視線を遠くの緑へ向け、側頭部や脇腹をゆっくり伸ばしながら長く息を吐き切りましょう。肩の力を抜いて「まず一歩だけ」に絞ると流れが整います。",
+                freq: 396
+            },
+            fire: {
+                key: "fire",
+                name: "火",
+                season: "夏",
+                emotion: "喜",
+                colorName: "赤・紅",
+                hex: "#EF4444",
+                soft: "rgba(239, 68, 68, 0.18)",
+                meridians: "心・小腸経",
+                harmony: "情熱・明晰さ・心からの喜び",
+                imbalance: "興奮しすぎ・浮つき・燃え尽き",
+                careTip: "【火の調律】胸の中心（膻中）にそっと手を当て、高ぶった熱を鎮めるように静かな呼吸を3回。明るい太陽やキャンドルの光を思い浮かべ、喜びを分かち合いましょう。",
+                freq: 528
+            },
+            earth: {
+                key: "earth",
+                name: "土",
+                season: "土用（季節の変わり目）",
+                emotion: "思",
+                colorName: "黄・山吹",
+                hex: "#EAB308",
+                soft: "rgba(234, 179, 8, 0.18)",
+                meridians: "脾・胃経",
+                harmony: "安定・受容・じっくり考える力",
+                imbalance: "思い悩み・心配しすぎ・堂々巡り",
+                careTip: "【土の調律】足裏が大地にしっかり着いている感覚を確かめ、温かい飲み物をゆっくり味わいましょう。頭の中の考えを紙に書き出すと堂々巡りが解けます。",
+                freq: 432
+            },
+            metal: {
+                key: "metal",
+                name: "金",
+                season: "秋",
+                emotion: "悲",
+                colorName: "白・銀",
+                hex: "#E2E8F0",
+                soft: "rgba(226, 232, 240, 0.18)",
+                meridians: "肺・大腸経",
+                harmony: "洗練・誇り・潔い整理と手放し",
+                imbalance: "悲しみ・喪失感・閉じこもり",
+                careTip: "【金の調律】澄んだ空気を胸いっぱいに吸い込み、不要な力みや執着を白い霧と一緒に手放すイメージで深呼吸を。身の回りを1か所だけ整頓するのも効果的です。",
+                freq: 639
+            },
+            water: {
+                key: "water",
+                name: "水",
+                season: "冬",
+                emotion: "恐",
+                colorName: "濃紺・黒",
+                hex: "#38BDF8",
+                soft: "rgba(56, 189, 248, 0.18)",
+                meridians: "腎・膀胱経",
+                harmony: "深い知恵・静けさ・慎重な蓄え",
+                imbalance: "恐れ・不安・気後れ",
+                careTip: "【水の調律】腰や下腹部（丹田）を温め、深い夜空や静かな水面をイメージしましょう。無理に答えを急がず「今は力を蓄える冬の時間」と認めると安心感が戻ります。",
+                freq: 285
+            }
+        };
+
+        const ELEMENT_ORDER = ["wood", "fire", "earth", "metal", "water"];
+
+        // 相生（生み出し育てる関係: 木→火→土→金→水→木）
+        const GENERATES_MAP = {
+            wood: "fire",
+            fire: "earth",
+            earth: "metal",
+            metal: "water",
+            water: "wood"
+        };
+
+        // 相克（抑制しバランスを取る関係: 木→土→水→火→金→木）
+        const CONTROLS_MAP = {
+            wood: "earth",
+            earth: "water",
+            water: "fire",
+            fire: "metal",
+            metal: "wood"
+        };
+
+        function evaluateElementRelation(elA, elB) {
+            if (elA === elB) {
+                return {
+                    type: "比和（同調共鳴）",
+                    desc: `同じ「${FIVE_ELEMENTS[elA].name}」の波動が重なり、テーマが鮮明に強調されています。`
+                };
+            }
+            if (GENERATES_MAP[elA] === elB) {
+                return {
+                    type: "相生（エネルギー供給）",
+                    desc: `「${FIVE_ELEMENTS[elA].name}」が「${FIVE_ELEMENTS[elB].name}」を自然に育み、後押しする循環です。`
+                };
+            }
+            if (GENERATES_MAP[elB] === elA) {
+                return {
+                    type: "相生（滋養を受信）",
+                    desc: `「${FIVE_ELEMENTS[elB].name}」から「${FIVE_ELEMENTS[elA].name}」へエネルギーが注がれ、支えられる関係です。`
+                };
+            }
+            if (CONTROLS_MAP[elA] === elB) {
+                return {
+                    type: "相克（調律・コントロール）",
+                    desc: `「${FIVE_ELEMENTS[elA].name}」が「${FIVE_ELEMENTS[elB].name}」の過剰さを整え、輪郭を引き締めます。`
+                };
+            }
+            return {
+                type: "相克（刺激と気づき）",
+                desc: `「${FIVE_ELEMENTS[elB].name}」の作用が「${FIVE_ELEMENTS[elA].name}」に心地よい緊張と変化のきっかけを与えています。`
+            };
+        }
+
+        function detectCurrentSeasonElement(dateObj = new Date()) {
+            const month = dateObj.getMonth() + 1;
+            const day = dateObj.getDate();
+            // 土用期間（立春・立夏・立秋・立冬前の約18日間）
+            if ((month === 1 && day >= 17) ||
+                (month === 4 && day >= 17) ||
+                (month === 7 && day >= 20) ||
+                (month === 10 && day >= 20)) {
+                return "earth";
+            }
+            if (month >= 2 && month <= 4) return "wood";
+            if (month >= 5 && month <= 7) return "fire";
+            if (month >= 8 && month <= 10) return "metal";
+            return "water";
+        }
+
+        /* ============================================================================
+         * 2. 全六十四卦（64通り）マスターデータ ＆ 八卦（五行リンク付き）
+         * ============================================================================ */
+        const TRIGRAMS = {
+            "111": { name: "乾", nature: "天", element: "metal", trait: "始原推進・恒星エネルギー", movement: "上空へ突き抜け高次へ昇る" },
+            "011": { name: "兌", nature: "沢", element: "metal", trait: "共鳴フィールド・交信の喜び", movement: "柔らかな波動を交わし潤す" },
+            "101": { name: "離", nature: "火", element: "fire", trait: "光波ビーコン・明晰な知覚", movement: "光を放ち輪郭を照らし出す" },
+            "100": { name: "震", nature: "雷", element: "wood", trait: "起動パルス・突然の覚醒", movement: "深い層から震動を起こし動かす" },
+            "110": { name: "巽", nature: "風", element: "wood", trait: "太陽風・浸透する情報波", movement: "微細な風のように隅々へ届く" },
+            "010": { name: "坎", nature: "水", element: "water", trait: "深淵の潮流・適応と試練", movement: "低い方へ流れ込み核心を探る" },
+            "001": { name: "艮", nature: "山", element: "earth", trait: "静止ノード・境界と安定", movement: "動かず静まり境界線を守る" },
+            "000": { name: "坤", nature: "地", element: "earth", trait: "惑星基盤・受容と育成", movement: "すべてを受け止め育てる" }
+        };
+
+        const LINE_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+        const STORAGE_KEY = "ekikyo_64_cosmic_log_v4";
+        const PREFS_KEY = "ekikyo_64_cosmic_prefs_v4";
+/* ... existing code ... -->
+        function getHexagramByCode(code) {
+            const found = HEXAGRAM_BY_CODE.get(code);
+            const lower = TRIGRAMS[code.slice(0, 3)];
+            const upper = TRIGRAMS[code.slice(3, 6)];
+            const upperEl = FIVE_ELEMENTS[upper.element];
+            const lowerEl = FIVE_ELEMENTS[lower.element];
+            if (found) {
+                return {
+                    ...found,
+                    upperName: `${upper.nature}（${upper.name}）`,
+                    lowerName: `${lower.nature}（${lower.name}）`,
+                    upperTrigram: upper,
+                    lowerTrigram: lower,
+                    upperElement: upperEl,
+                    lowerElement: lowerEl
+                };
+            }
+            return {
+                num: 0,
+                code,
+                name: `${upper.nature}${lower.nature}の卦`,
+                reading: "えききょう",
+                fortune: "調和・共鳴",
+                meaning: `「下層の『${lower.trait}』と上層の『${upper.trait}』が交差し、新たな波動パターンを形成している。」`,
+                advice: "外宇宙の流れと自分の内側の周波数を落ち着いて整えましょう。",
+                upperName: `${upper.nature}（${upper.name}）`,
+                lowerName: `${lower.nature}（${lower.name}）`,
+                upperTrigram: upper,
+                lowerTrigram: lower,
+                upperElement: upperEl,
+                lowerElement: lowerEl
+            };
+        }
+
+        /* ============================================================================
+         * 3. Web Audio API コズミック・シンセ＆五行チャイムエンジン
+         * ============================================================================ */
+        class ZenSoundEngine {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+                this.baseFreq = 440;
+            }
+
+            setBaseFreq(freq) {
+                this.baseFreq = freq || 440;
+            }
+/* ... existing code ... -->
+            playCompleteBell() {
+                if (!this.enabled) return;
+                try {
+                    this.ensureContext();
+                    if (!this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    const root = this.baseFreq;
+                    // 選択された五行周波数に共鳴するハーモニック和音
+                    const tones = [
+                        { f: root, vol: 0.11, dur: 1.8 },
+                        { f: root * 1.5, vol: 0.08, dur: 1.5 },
+                        { f: root * 2, vol: 0.05, dur: 1.2 }
+                    ];
+                    tones.forEach(p => {
+/* ... existing code ... -->
+        /* ============================================================================
+         * 4. アプリケーション状態・五行チューニング・交信ログ・64辞典・UI制御
+         * ============================================================================ */
+        const sound = new ZenSoundEngine();
+
+        let castLines = [];
+        let isAnimating = false;
+        let isCompleted = false;
+        let mode = "simple";
+        let selectedTopic = "今の波動・状態";
+        let selectedEmotionKey = "auto";
+        let activeSeasonKey = detectCurrentSeasonElement();
+        let dictElementFilter = "all";
+        let currentHistoryId = null;
+        let generatedCardDataUrl = "";
+
+        const seasonOrbEl = document.getElementById("seasonOrb");
+        const seasonMainLineEl = document.getElementById("seasonMainLine");
+        const seasonSubLineEl = document.getElementById("seasonSubLine");
+        const seasonCycleBtn = document.getElementById("seasonCycleBtn");
+
+        const emotionChips = Array.from(document.querySelectorAll(".emotion-chip"));
+        const selectedEmotionBadgeEl = document.getElementById("selectedEmotionBadge");
+
+        const modeSimpleBtn = document.getElementById("modeSimpleBtn");
+        const modeFullBtn = document.getElementById("modeFullBtn");
+        const modeCaptionEl = document.getElementById("modeCaption");
+        const topicChips = Array.from(document.querySelectorAll(".topic-chip"));
+        const intentPromptInputEl = document.getElementById("intentPromptInput");
+        const intentEchoBannerEl = document.getElementById("intentEchoBanner");
+
+        const hexagramLinesEl = document.getElementById("hexagramLines");
+        const yaoLabelsEl = document.getElementById("yaoLabels");
+        const trigramSideEl = document.getElementById("trigramSide");
+        const upperTrigramLabelEl = document.getElementById("upperTrigramLabel");
+        const lowerTrigramLabelEl = document.getElementById("lowerTrigramLabel");
+        const upperTrigramElementTagEl = document.getElementById("upperTrigramElementTag");
+        const lowerTrigramElementTagEl = document.getElementById("lowerTrigramElementTag");
+/* ... existing code ... -->
+        const matrixOpenBtn = document.getElementById("matrixOpenBtn");
+        const matrixCloseBtn = document.getElementById("matrixCloseBtn");
+        const matrixModalEl = document.getElementById("matrixModal");
+        const matrixSearchInputEl = document.getElementById("matrixSearchInput");
+        const matrixEntriesListEl = document.getElementById("matrixEntriesList");
+        const dictFilterBtns = Array.from(document.querySelectorAll(".dict-filter-btn"));
+
+        function updateSeasonBannerUI() {
+            const el = FIVE_ELEMENTS[activeSeasonKey];
+            seasonOrbEl.style.background = el.hex;
+            seasonOrbEl.textContent = el.season.slice(0, 2);
+            seasonMainLineEl.textContent = `季節：${el.season}（五行：${el.name}・色：${el.colorName}）`;
+            seasonSubLineEl.textContent = `五志：${el.emotion}（調和：${el.harmony}）`;
+        }
+
+        function applyEmotionTuningUI() {
+            const isAuto = selectedEmotionKey === "auto";
+            const el = isAuto ? null : FIVE_ELEMENTS[selectedEmotionKey];
+            const colorHex = isAuto ? "#22E6F3" : el.hex;
+            const colorSoft = isAuto ? "rgba(34, 230, 243, 0.16)" : el.soft;
+
+            document.documentElement.style.setProperty("--tune-color", colorHex);
+            document.documentElement.style.setProperty("--tune-soft", colorSoft);
+            sound.setBaseFreq(isAuto ? 440 : el.freq);
+
+            selectedEmotionBadgeEl.textContent = isAuto
+                ? "自動共鳴（無心）"
+                : `${el.emotion}｜${el.name}・${el.season}（${el.colorName}）`;
+
+            emotionChips.forEach(chip => {
+                const key = chip.dataset.element;
+                const active = key === selectedEmotionKey;
+                chip.classList.toggle("active", active);
+                chip.style.borderColor = active ? colorHex : "rgba(255, 255, 255, 0.14)";
+            });
+        }
+
+        function loadPrefs() {
+            try {
+                const raw = localStorage.getItem(PREFS_KEY);
+                if (!raw) return;
+                const prefs = JSON.parse(raw);
+                if (typeof prefs.soundEnabled === "boolean") {
+                    sound.enabled = prefs.soundEnabled;
+                    updateSoundIcons();
+                }
+                if (prefs.mode === "simple" || prefs.mode === "full") {
+                    setMode(prefs.mode, false);
+                }
+                if (prefs.emotion && (prefs.emotion === "auto" || FIVE_ELEMENTS[prefs.emotion])) {
+                    selectedEmotionKey = prefs.emotion;
+                }
+            } catch (_) {}
+        }
+
+        function savePrefs() {
+            try {
+                localStorage.setItem(PREFS_KEY, JSON.stringify({
+                    soundEnabled: sound.enabled,
+                    mode,
+                    emotion: selectedEmotionKey
+                }));
+            } catch (_) {}
+        }
+/* ... existing code ... -->
+        function renderResultDetails() {
+            const { primary, transformed, changingIndices, hasChanging } = computeHexagramPair();
+
+            trigramSideEl.classList.add("visible");
+            upperTrigramLabelEl.textContent = primary.upperName.split("（")[0];
+            lowerTrigramLabelEl.textContent = primary.lowerName.split("（")[0];
+
+            upperTrigramElementTagEl.innerHTML = `<span class="el-dot" style="background:${primary.upperElement.hex};"></span>${primary.upperElement.name}・${primary.upperElement.colorName}`;
+            upperTrigramElementTagEl.style.borderColor = primary.upperElement.hex;
+
+            lowerTrigramElementTagEl.innerHTML = `<span class="el-dot" style="background:${primary.lowerElement.hex};"></span>${primary.lowerElement.name}・${primary.lowerElement.colorName}`;
+            lowerTrigramElementTagEl.style.borderColor = primary.lowerElement.hex;
+
+            document.getElementById("hexNumberBadge").textContent = primary.num ? `MATRIX #${primary.num}` : "6-BIT WAVE";
+            document.getElementById("topicResultBadge").textContent = selectedTopic;
+            document.getElementById("fortuneBadge").textContent = primary.fortune;
+            document.getElementById("hexReading").textContent = `${primary.reading} ／ CODE ${primary.code}`;
+            document.getElementById("hexName").textContent = primary.name;
+            document.getElementById("hexCombination").textContent = `外宇宙（上）：${primary.upperName}[${primary.upperElement.name}] × 受信側（下）：${primary.lowerName}[${primary.lowerElement.name}]`;
+
+            const intentText = intentPromptInputEl.value.trim();
+            if (intentText) {
+                intentEchoBannerEl.textContent = `チューニング問い：「${intentText}」`;
+                intentEchoBannerEl.classList.remove("hidden");
+            } else {
+                intentEchoBannerEl.classList.add("hidden");
+            }
+
+            document.getElementById("hexMeaning").textContent = primary.meaning;
+            document.getElementById("hexResonance").textContent =
+                `受信側（下卦：${primary.lowerName}／${primary.lowerElement.name}・${primary.lowerElement.emotion}）は「${primary.lowerTrigram.trait}」の帯域にあり、外宇宙（上卦：${primary.upperName}／${primary.upperElement.name}・${primary.upperElement.emotion}）の「${primary.upperTrigram.trait}」と交差しています。`;
+            document.getElementById("hexAdvice").textContent = primary.advice;
+
+            // 五行・季節・感情・色バランス調律レポート生成
+            const seasonEl = FIVE_ELEMENTS[activeSeasonKey];
+            const innerEl = primary.lowerElement;
+            const outerEl = primary.upperElement;
+            const userEl = selectedEmotionKey === "auto" ? innerEl : FIVE_ELEMENTS[selectedEmotionKey];
+
+            const badgesRow = document.getElementById("wuxingBadgesRow");
+            badgesRow.innerHTML = `
+                <span class="wx-pill"><span class="el-dot" style="background:${seasonEl.hex};"></span>季節:${seasonEl.season}(${seasonEl.name})</span>
+                <span class="wx-pill"><span class="el-dot" style="background:${userEl.hex};"></span>感情:${userEl.emotion}(${userEl.name}・${userEl.colorName})</span>
+                <span class="wx-pill"><span class="el-dot" style="background:${innerEl.hex};"></span>内面:${innerEl.name}(${innerEl.emotion})</span>
+                <span class="wx-pill"><span class="el-dot" style="background:${outerEl.hex};"></span>環境:${outerEl.name}(${outerEl.emotion})</span>
+            `;
+
+            const relSeason = evaluateElementRelation(seasonEl.key, innerEl.key);
+            const relEmotion = selectedEmotionKey === "auto"
+                ? evaluateElementRelation(innerEl.key, outerEl.key)
+                : evaluateElementRelation(userEl.key, innerEl.key);
+
+            document.getElementById("wuxingRelationBanner").textContent =
+                selectedEmotionKey === "auto"
+                    ? `内面(${innerEl.name}) × 環境(${outerEl.name})：${relEmotion.type} ／ 季節(${seasonEl.season})：${relSeason.type}`
+                    : `選んだ感情「${userEl.emotion}(${userEl.name})」 × 卦の内面(${innerEl.name})：${relEmotion.type}`;
+
+            document.getElementById("wuxingDiagnosisText").textContent =
+                `今の季節「${seasonEl.season}（${seasonEl.name}・${seasonEl.colorName}）」の磁場の中で、あなたの内側は「${innerEl.name}（${innerEl.emotion}／${innerEl.meridians}）」、外側の環境は「${outerEl.name}（${outerEl.emotion}）」の色彩を帯びています。${relEmotion.desc}`;
+
+            // 調律の要となる五行（ユーザーが感情を選んだ場合はその五行、自動なら内面の五行）
+            const targetCareEl = selectedEmotionKey === "auto" ? innerEl : userEl;
+            const supportEl = FIVE_ELEMENTS[Object.keys(GENERATES_MAP).find(k => GENERATES_MAP[k] === targetCareEl.key)];
+            document.getElementById("wuxingCareTip").textContent =
+                `${targetCareEl.careTip} さらに、${targetCareEl.name}を養う「${supportEl.name}（${supportEl.season}・${supportEl.colorName}）」の要素を取り入れるとバランスが整いやすくなります。`;
+
+            if (hasChanging && transformed) {
+                transformedBoxEl.classList.remove("hidden");
+                const changedNames = changingIndices.map(i => LINE_NAMES[i]).join("・");
+                transitionFlowTextEl.textContent = `現信号 ${primary.name} → 之卦 ${transformed.name}（${transformed.reading}）`;
+                changingLinesBadgeEl.textContent = `位相変調：${changedNames}`;
+                transformedMeaningEl.textContent = transformed.meaning;
+                transitionNoteEl.textContent = `変爻（${changedNames}）の位相シフトにより、五行バランスは「${innerEl.name}×${outerEl.name}」から「${transformed.lowerElement.name}(${transformed.lowerElement.emotion})×${transformed.upperElement.name}(${transformed.upperElement.emotion})」の『${transformed.name}』へ遷移します。`;
+            } else {
+                transformedBoxEl.classList.add("hidden");
+            }
+
+            generatedCardDataUrl = "";
+            cardPreviewWrapEl.classList.add("hidden");
+        }
+/* ... existing code ... -->
+        function saveCurrentToHistory(isAutoSave = false) {
+            if (!isCompleted || castLines.length !== 6) return;
+            const { primary, transformed, changingIndices, hasChanging } = computeHexagramPair();
+            const memo = journalMemoInputEl.value.trim();
+            const intent = intentPromptInputEl.value.trim();
+            const list = getHistoryList();
+
+            const effectiveElKey = selectedEmotionKey === "auto" ? primary.lowerElement.key : selectedEmotionKey;
+            const effectiveEl = FIVE_ELEMENTS[effectiveElKey];
+
+            const entry = {
+                id: currentHistoryId || `交信_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                timestamp: Date.now(),
+                mode,
+                topic: selectedTopic,
+                intent,
+                emotionKey: selectedEmotionKey,
+                effectiveElementKey: effectiveElKey,
+                elementLabel: `${effectiveEl.emotion}｜${effectiveEl.name}・${effectiveEl.colorName}`,
+                elementHex: effectiveEl.hex,
+                seasonKey: activeSeasonKey,
+                seasonLabel: FIVE_ELEMENTS[activeSeasonKey].season,
+                lines: castLines.map(l => ({ bit: l.bit, changing: l.changing })),
+                primaryCode: primary.code,
+                primaryName: primary.name,
+                primaryReading: primary.reading,
+                primaryFortune: primary.fortune,
+                transformedCode: hasChanging && transformed ? transformed.code : null,
+                transformedName: hasChanging && transformed ? transformed.name : null,
+                transformedReading: hasChanging && transformed ? transformed.reading : null,
+                changingLineNames: changingIndices.map(i => LINE_NAMES[i]),
+                memo
+            };
+
+            currentHistoryId = entry.id;
+            const existingIdx = list.findIndex(item => item.id === entry.id);
+            if (existingIdx >= 0) {
+                list[existingIdx] = entry;
+            } else {
+                list.unshift(entry);
+            }
+            setHistoryList(list.slice(0, 100));
+
+            saveStatusTextEl.textContent = isAutoSave
+                ? "交信・感情ログに自動記録しました"
+                : "受信メモと五行感情ログを保存しました";
+        }
+
+        function renderHistoryModal() {
+            const list = getHistoryList();
+            historyListContainerEl.innerHTML = "";
+
+            if (list.length === 0) {
+                historyListContainerEl.innerHTML = `<div class="empty-history">まだ交信ログはありません。<br>パルスを受信すると五行・感情カラーと一緒に記録されます。</div>`;
+                return;
+            }
+
+            // こころの五行バランス分布集計
+            const counts = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+            list.forEach(item => {
+                const k = item.effectiveElementKey;
+                if (k && counts[k] !== undefined) counts[k]++;
+            });
+            const totalCounted = Object.values(counts).reduce((a, b) => a + b, 0);
+
+            if (totalCounted > 0) {
+                const balCard = document.createElement("div");
+                balCard.className = "history-balance-card";
+                const segmentsHtml = ELEMENT_ORDER.map(k => {
+                    const pct = (counts[k] / totalCounted) * 100;
+                    if (pct <= 0) return "";
+                    return `<div style="width:${pct}%; background:${FIVE_ELEMENTS[k].hex};" title="${FIVE_ELEMENTS[k].name}: ${counts[k]}回"></div>`;
+                }).join("");
+                const legendHtml = ELEMENT_ORDER.map(k => {
+                    const e = FIVE_ELEMENTS[k];
+                    return `<span><span class="el-dot" style="background:${e.hex};"></span> ${e.name}(${e.emotion}):${counts[k]}</span>`;
+                }).join("");
+                balCard.innerHTML = `
+                    <div style="font-size:0.72rem; font-weight:700; color:var(--ink-star);">こころの五行カラー分布（全${totalCounted}件）</div>
+                    <div class="balance-bar-track">${segmentsHtml}</div>
+                    <div class="balance-legend">${legendHtml}</div>
+                `;
+                historyListContainerEl.appendChild(balCard);
+            }
+
+            list.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "history-card";
+                const elColor = item.elementHex || "#22E6F3";
+                card.style.borderLeft = `4px solid ${elColor}`;
+
+                const hasTrans = Boolean(item.transformedName);
+                const transHtml = hasTrans
+                    ? `<div class="history-sub">位相変調 → 之卦：${escapeHtml(item.transformedName)}（${escapeHtml(item.transformedReading || "")}）／変爻：${escapeHtml((item.changingLineNames || []).join("・"))}</div>`
+                    : "";
+
+                const elBadgeHtml = item.elementLabel
+                    ? `<span class="history-topic-tag" style="color:${elColor}; border:1px solid ${elColor}; background:rgba(5,9,18,0.85);">${escapeHtml(item.seasonLabel || "")}・${escapeHtml(item.elementLabel)}</span>`
+                    : "";
+
+                const intentHtml = item.intent
+                    ? `<div class="history-memo" style="border-left:2px solid var(--accent-violet);">問い：${escapeHtml(item.intent)}</div>`
+                    : "";
+
+                const memoHtml = item.memo
+                    ? `<div class="history-memo">${escapeHtml(item.memo)}</div>`
+                    : "";
+
+                card.innerHTML = `
+                    <div class="history-top">
+                        <span>${formatTimestamp(item.timestamp)} [${escapeHtml(item.primaryCode || "")}]</span>
+                        <span class="history-topic-tag">${escapeHtml(item.topic || "今の波動・状態")}</span>
+                    </div>
+                    <div style="margin-bottom:4px;">${elBadgeHtml}</div>
+                    <div class="history-hex-line">${escapeHtml(item.primaryName)} <span style="font-size:0.74rem; font-weight:500; color:var(--ink-dim);">（${escapeHtml(item.primaryReading)}・${escapeHtml(item.primaryFortune)}）</span></div>
+                    ${transHtml}
+                    ${intentHtml}
+                    ${memoHtml}
+                    <div class="history-footer">
+                        <button type="button" class="small-action-btn" data-restore-id="${escapeHtml(item.id)}">盤面に復元</button>
+                        <button type="button" class="danger-link-btn" data-delete-id="${escapeHtml(item.id)}">削除</button>
+                    </div>
+                `;
+/* ... existing code ... -->
+        function restoreHistoryEntry(item) {
+            if (!Array.isArray(item.lines) || item.lines.length !== 6) return;
+            castLines = item.lines.map(l => ({
+                bit: l.bit ? 1 : 0,
+                changing: Boolean(l.changing),
+                coinSum: 7,
+                tossLabel: ""
+            }));
+            selectedTopic = item.topic || "今の波動・状態";
+            updateTopicChipUI();
+            if (item.emotionKey && (item.emotionKey === "auto" || FIVE_ELEMENTS[item.emotionKey])) {
+                selectedEmotionKey = item.emotionKey;
+                applyEmotionTuningUI();
+            }
+            if (item.seasonKey && FIVE_ELEMENTS[item.seasonKey]) {
+                activeSeasonKey = item.seasonKey;
+                updateSeasonBannerUI();
+            }
+            intentPromptInputEl.value = item.intent || "";
+            if (item.mode === "simple" || item.mode === "full") {
+                setMode(item.mode, false);
+            }
+            isCompleted = true;
+            isAnimating = false;
+            currentHistoryId = item.id;
+            journalMemoInputEl.value = item.memo || "";
+            saveStatusTextEl.textContent = "過去の交信記録を復元しました";
+            stageStatusEl.textContent = "記録された6ビット信号を表示中";
+
+            renderBoard();
+            renderResultDetails();
+
+            resultSectionEl.classList.remove("hidden");
+            actionControlsEl.classList.add("hidden");
+            postResultControlsEl.classList.remove("hidden");
+            resetBtn.classList.add("hidden");
+        }
+/* ... existing code ... -->
+        /* 六十四卦・五行波動辞典の描画＆検索 */
+        function renderMatrixDictionary(filterText = "") {
+            const q = filterText.trim().toLowerCase();
+            matrixEntriesListEl.innerHTML = "";
+
+            const filtered = HEXAGRAMS_64.filter(h => {
+                const hObj = getHexagramByCode(h.code);
+                if (dictElementFilter !== "all") {
+                    if (hObj.upperTrigram.element !== dictElementFilter && hObj.lowerTrigram.element !== dictElementFilter) {
+                        return false;
+                    }
+                }
+                if (!q) return true;
+                const hay = `${h.num} ${h.code} ${h.name} ${h.reading} ${h.fortune} ${h.meaning} ${hObj.upperName} ${hObj.lowerName} ${hObj.upperElement.name} ${hObj.lowerElement.name} ${hObj.upperElement.emotion} ${hObj.lowerElement.emotion}`.toLowerCase();
+                return hay.includes(q);
+            });
+
+            if (filtered.length === 0) {
+                matrixEntriesListEl.innerHTML = `<div class="empty-history">一致する卦パターンが見つかりませんでした。</div>`;
+                return;
+            }
+
+            filtered.forEach(h => {
+                const info = getHexagramByCode(h.code);
+                const el = document.createElement("div");
+                el.className = "matrix-item-card";
+                el.innerHTML = `
+                    <div class="matrix-head-row">
+                        <span class="matrix-title">#${h.num} ${escapeHtml(h.name)}（${escapeHtml(h.reading)}）</span>
+                        <span class="matrix-bits">${escapeHtml(h.code)}</span>
+                    </div>
+                    <div style="font-size:0.68rem; color:var(--accent-amber); margin-bottom:4px; display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                        <span><span class="el-dot" style="background:${info.upperElement.hex};"></span>上:${escapeHtml(info.upperName)}[${info.upperElement.name}・${info.upperElement.emotion}]</span>
+                        <span>×</span>
+                        <span><span class="el-dot" style="background:${info.lowerElement.hex};"></span>下:${escapeHtml(info.lowerName)}[${info.lowerElement.name}・${info.lowerElement.emotion}]</span>
+                    </div>
+                    <p class="matrix-msg">${escapeHtml(h.meaning)}</p>
+                `;
+                matrixEntriesListEl.appendChild(el);
+            });
+        }
+
+        function openMatrixModal() {
+            matrixSearchInputEl.value = "";
+            renderMatrixDictionary("");
+            matrixModalEl.classList.remove("hidden");
+        }
+/* ... existing code ... -->
+            // 2. ヘッダー（日付・6ビットコード・テーマ）
+            ctx.fillStyle = "#8DA5C4";
+            ctx.font = `600 22px ${fontFamily}`;
+            ctx.textAlign = "left";
+            const nowStr = formatTimestamp(Date.now()).split(" ")[0];
+            ctx.fillText(`COSMIC WUXING LOG ／ ${nowStr} [${primary.code}]`, 76, 100);
+
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#22E6F3";
+            ctx.fillText(`【${selectedTopic}】${primary.fortune}`, W - 76, 100);
+
+            // 季節・感情・五行カラー帯バッジ
+            const seasonEl = FIVE_ELEMENTS[activeSeasonKey];
+            const userEl = selectedEmotionKey === "auto" ? primary.lowerElement : FIVE_ELEMENTS[selectedEmotionKey];
+            ctx.textAlign = "center";
+            ctx.fillStyle = userEl.hex;
+            ctx.font = `700 21px ${fontFamily}`;
+            ctx.fillText(`季節：${seasonEl.season}(${seasonEl.name}) ／ 感情・色：${userEl.emotion}・${userEl.colorName}（${userEl.name}）`, centerX, 138);
+
+            // 3. 六爻パルスシンボル描画
+            const symTop = 168;
+            const rowGap = 42;
+            const barW = 240;
+            const barH = 18;
+            const centerX = W / 2;
+/* ... existing code ... -->
+            ctx.fillStyle = "#FFB84D";
+            ctx.font = `600 22px ${fontFamily}`;
+            ctx.fillText(`外宇宙：${primary.upperName}[${primary.upperElement.name}] × 受信側：${primary.lowerName}[${primary.lowerElement.name}]`, centerX, titleY + 110);
+
+            let nextY = titleY + 150;
+/* ... existing code ... -->
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#5C7291";
+            ctx.font = `500 20px ${fontFamily}`;
+            ctx.fillText("宇宙交信・六十四卦トランシーバー v4｜五行・季節・感情・色", centerX, H - 70);
+
+            const dataUrl = canvas.toDataURL("image/png");
+/* ... existing code ... -->
+        topicChips.forEach(chip => {
+            chip.addEventListener("click", () => {
+                selectedTopic = chip.dataset.topic;
+                sound.playTapTick();
+                updateTopicChipUI();
+                if (isCompleted) {
+                    saveCurrentToHistory(true);
+                }
+            });
+        });
+
+        emotionChips.forEach(chip => {
+            chip.addEventListener("click", () => {
+                selectedEmotionKey = chip.dataset.element;
+                sound.playTapTick();
+                if (navigator.vibrate) navigator.vibrate(14);
+                applyEmotionTuningUI();
+                savePrefs();
+                if (isCompleted) {
+                    renderResultDetails();
+                    saveCurrentToHistory(true);
+                }
+            });
+        });
+
+        seasonCycleBtn.addEventListener("click", () => {
+            const idx = ELEMENT_ORDER.indexOf(activeSeasonKey);
+            activeSeasonKey = ELEMENT_ORDER[(idx + 1) % ELEMENT_ORDER.length];
+            sound.playTapTick();
+            updateSeasonBannerUI();
+            if (isCompleted) {
+                renderResultDetails();
+                saveCurrentToHistory(true);
+            }
+        });
+
+        dictFilterBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                dictElementFilter = btn.dataset.elFilter;
+                dictFilterBtns.forEach(b => b.classList.toggle("active", b === btn));
+                renderMatrixDictionary(matrixSearchInputEl.value);
+            });
+        });
+
+        intentPromptInputEl.addEventListener("change", () => {
+/* ... existing code ... -->
+        loadPrefs();
+        updateSeasonBannerUI();
+        applyEmotionTuningUI();
+        updateHistoryBadge();
+        renderBoard();
+    </script>
+</body>
+</html>
